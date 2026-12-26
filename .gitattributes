@@ -1,0 +1,5 @@
+*.sh text eol=lf
+# 플랫폼이 바뀌어도 upstream 라이선스 원문 바이트와 해시는 보존한다.
+src/PickCanvas/Licenses/** -text
+assets/fonts/OFL.txt -text
+THIRD_PARTY_NOTICES.md -text

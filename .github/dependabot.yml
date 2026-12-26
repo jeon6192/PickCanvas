@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # 앱 라이브러리는 라이선스 원문과 해시를 함께 갱신해야 하므로 자동 갱신하지 않는다.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore"

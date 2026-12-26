@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "roots": [
+    {
+      "path": "src/PickCanvas",
+      "extensions": [
+        ".cs",
+        ".swift",
+        ".csproj",
+        ".json",
+        ".config",
+        ".md"
+      ],
+      "includeDirectories": [
+        "Licenses"
+      ],
+      "excludeDirectories": [
+        "bin",
+        "obj",
+        "dist",
+        ".git"
+      ]
+    },
+    {
+      "path": "assets",
+      "extensions": [
+        ".ttf",
+        ".txt",
+        ".png",
+        ".ico",
+        ".swift"
+      ],
+      "includeDirectories": [],
+      "excludeDirectories": []
+    },
+    {
+      "path": "build",
+      "extensions": [
+        ".ps1",
+        ".sh",
+        ".cs",
+        ".csproj",
+        ".json",
+        ".manifest"
+      ],
+      "includeDirectories": [],
+      "excludeDirectories": []
+    }
+  ],
+  "files": [
+    "docs/guide.md",
+    "docs/release-notes.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "src/PickCanvas/.gitattributes"
+  ]
+}

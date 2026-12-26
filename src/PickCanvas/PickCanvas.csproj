@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>PickCanvas</AssemblyName>
+    <RootNamespace>PickCanvas</RootNamespace>
+    <Version>2.1.0-preview.1</Version>
+    <Product>PickCanvas</Product>
+    <Description>화면 캡처와 이미지 편집 앱</Description>
+    <Copyright>Copyright (c) 2026 jeon6192</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/jeon6192/PickCanvas</RepositoryUrl>
+    <ApplicationIcon>../../assets/icons/AppIcon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <PickCanvasDevelopment Condition="'$(PickCanvasDevelopment)' == ''">false</PickCanvasDevelopment>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PickCanvasDevelopment)' == 'true'">
+    <DefineConstants>$(DefineConstants);PICKCANVAS_DEVELOPMENT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="PickCanvas.Channel" Value="production" Condition="'$(PickCanvasDevelopment)' != 'true'" />
+    <AssemblyMetadata Include="PickCanvas.Channel" Value="development" Condition="'$(PickCanvasDevelopment)' == 'true'" />
+  </ItemGroup>
+  <Target Name="ValidateDevelopmentChannel" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(PickCanvasDevelopment)' != 'true' and '$(PickCanvasDevelopment)' != 'false'" Text="PickCanvasDevelopment는 true 또는 false로 지정하십시오." />
+  </Target>
+  <Target Name="RejectObsoletePortSwitch" BeforeTargets="PrepareForBuild" Condition="'$(SkipPlatformIntegration)' != ''">
+    <Error Text="SkipPlatformIntegration은 폐기된 이식용 옵션입니다. 현재 공통 앱은 플랫폼 연결부를 포함하여 빌드하십시오." />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Headless" Version="12.1.4" />
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
+    <AvaloniaResource Include="../../assets/fonts/*.ttf" Link="Fonts/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../assets/icons/AppIcon.png" Link="Assets/AppIcon.png" />
+    <None Include="../../assets/fonts/OFL.txt" Link="OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../THIRD_PARTY_NOTICES.md" Link="THIRD_PARTY_NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Licenses/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

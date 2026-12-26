@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 보안 취약점 제보 / Report a vulnerability
+    url: https://github.com/jeon6192/PickCanvas/security/advisories/new
+    about: 공개 이슈 대신 비공개로 알려 주십시오.
+  - name: 사용 가이드 / User guide
+    url: https://github.com/jeon6192/PickCanvas/blob/main/docs/guide.md
+    about: 기능과 단축키를 먼저 확인해 보십시오.

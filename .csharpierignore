@@ -1,0 +1,12 @@
+# C# 소스만 정리합니다.
+*.json
+*.xml
+*.csproj
+*.config
+*.manifest
+dist/
+.tools/
+**/bin/
+**/obj/
+src/PickCanvas/Licenses/
+*.Config

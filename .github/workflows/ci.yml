@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  format:
+    name: 서식
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/PickCanvas/global.json
+      - run: dotnet tool restore
+      - run: dotnet csharpier check .
+
+  test:
+    name: 빌드와 자체 검사 (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-latest }
+          - { name: Windows, os: windows-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: src/PickCanvas/global.json
+      - name: 패키지 복원
+        working-directory: src/PickCanvas
+        run: dotnet restore --locked-mode
+      - name: 빌드
+        working-directory: src/PickCanvas
+        run: dotnet build -c Release --no-restore
+      - name: macOS 캡처 도우미 컴파일
+        if: runner.os == 'macOS'
+        run: xcrun swiftc -O -o "$RUNNER_TEMP/pickcanvas-capture" src/PickCanvas/Platforms/MacOS/pickcanvas-capture.swift -framework ScreenCaptureKit -framework AppKit
+      - name: macOS 캡처 도우미의 픽셀 검사
+        if: runner.os == 'macOS'
+        run: '"$RUNNER_TEMP/pickcanvas-capture" freeze-gate --nonce ci'
+      - name: macOS 빌드 입력 검사
+        if: runner.os == 'macOS'
+        # SDK는 현재 폴더의 global.json으로 정해지므로 src/PickCanvas에서 실행한다.
+        working-directory: src/PickCanvas
+        run: |
+          cp -R ../../build/macos-inspector "$RUNNER_TEMP/inspector"
+          dotnet build "$RUNNER_TEMP/inspector/Inspector.csproj" -c Release
+          dotnet "$RUNNER_TEMP/inspector/bin/Release/net10.0/Inspector.dll" inputs "$GITHUB_WORKSPACE" > /dev/null
+      - name: 자체 검사
+        run: dotnet src/PickCanvas/bin/Release/net10.0/PickCanvas.dll --self-test artifacts/self-test
+      - name: 검사 결과 보관
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: self-test-${{ matrix.name }}
+          path: |
+            artifacts/self-test/*.json
+            artifacts/self-test/**/platform-capture-validation.json
+          if-no-files-found: warn
+
+  package-windows:
+    name: Windows 배포 파일 제작
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 고정 SDK 준비
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ github.workspace }}\.tools\dotnet
+        with:
+          dotnet-version: 10.0.402
+      - name: 앱
+        shell: powershell
+        run: build\build.ps1
+      - name: ZIP
+        shell: powershell
+        run: build\package.ps1 -UseExistingBuild
+      - name: MSI
+        shell: powershell
+        run: build\installer.ps1
+      - name: 설치 EXE
+        shell: powershell
+        run: build\build-setup.ps1
+      - name: 결과 보관
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-packages
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/*.sha256
+          retention-days: 7
